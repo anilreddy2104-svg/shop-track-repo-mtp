@@ -1,0 +1,61 @@
+# ─── Java build output ───────────────────────────────────────
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# ─── Maven ───────────────────────────────────────────────────
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ─── IDE files ───────────────────────────────────────────────
+.idea/
+*.iml
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# ─── SENSITIVE FILES — NEVER COMMIT ─────────────────────────
+# TLS certificates and private keys
+*.key
+*.crt
+*.pem
+*.p12
+*.jks
+
+# Postfix SMTP credentials
+vm1-web/postfix-conf/sasl_passwd
+vm1-web/postfix-conf/sasl_passwd.db
+
+# Real production properties (use application.properties with placeholders)
+application-prod.properties
+application-production.properties
+*-secret.properties
+
+# ─── Log files ───────────────────────────────────────────────
+*.log
+logs/
+/var/log/
+
+# ─── Database backup files ───────────────────────────────────
+*.sql.gz
+*.sql.bz2
+/var/backups/
+
+# ─── OS generated files ──────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ─── Temporary files ─────────────────────────────────────────
+*.tmp
+*.temp
+/tmp/

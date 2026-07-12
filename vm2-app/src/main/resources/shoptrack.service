@@ -1,0 +1,80 @@
+# ============================================================
+# ShopTrack — systemd Service Unit File
+# Deploy to: /etc/systemd/system/shoptrack.service on VM2
+#
+# After deploying:
+#   systemctl daemon-reload
+#   systemctl enable --now shoptrack
+#   systemctl status shoptrack
+#   journalctl -u shoptrack -f
+# ============================================================
+[Unit]
+Description=ShopTrack Inventory and Billing Application
+Documentation=https://github.com/YOUR_USERNAME/shoptrack-capstone
+# Start only after the network is up
+After=network.target
+# Soft dependency: log a warning if MariaDB on VM3 is not reachable
+# (we cannot declare After= for a remote service)
+Wants=network-online.target
+
+[Service]
+# Run as a dedicated non-login system user (created in setup)
+User=shoptrack
+Group=shoptrack
+
+# Working directory for the application
+WorkingDirectory=/opt/shoptrack
+
+# Start command: Java 17 runs the fat JAR
+# --spring.config.location points to our properties file
+ExecStart=/usr/bin/java \
+    -Xms256m \
+    -Xmx512m \
+    -jar /opt/shoptrack/shoptrack.jar \
+    --spring.config.location=/opt/shoptrack/application.properties
+
+# Graceful stop: Spring Boot handles SIGTERM
+ExecStop=/bin/kill -SIGTERM $MAINPID
+
+# Restart policy
+Restart=on-failure
+RestartSec=10
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+# Environment
+Environment=JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+Environment=SPRING_PROFILES_ACTIVE=production
+
+# Redirect stdout/stderr to journald (view with: journalctl -u shoptrack)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=shoptrack
+
+# Security hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/shoptrack /var/shoptrack /var/log/shoptrack
+
+[Install]
+WantedBy=multi-user.target
+
+# ============================================================
+# STUDENT TASKS:
+#  1. Create system user:
+#       useradd -r -s /sbin/nologin shoptrack
+#  2. Create directories:
+#       mkdir -p /opt/shoptrack /var/shoptrack/invoices /var/log/shoptrack
+#       chown -R shoptrack:shoptrack /opt/shoptrack /var/shoptrack /var/log/shoptrack
+#  3. Copy JAR and properties:
+#       cp target/shoptrack.jar /opt/shoptrack/
+#       cp src/main/resources/application.properties /opt/shoptrack/
+#       # Edit /opt/shoptrack/application.properties — fill in real DB_HOST, DB_PASS etc.
+#  4. Deploy this unit file:
+#       cp src/main/resources/shoptrack.service /etc/systemd/system/
+#       systemctl daemon-reload
+#       systemctl enable --now shoptrack
+#  5. Verify:
+#       systemctl status shoptrack
+#       curl http://localhost:8080/api/products
+# ============================================================
